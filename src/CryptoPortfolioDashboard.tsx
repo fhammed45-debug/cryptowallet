@@ -174,7 +174,7 @@ export default function CryptoPortfolioDashboard() {
               margin: 0,
               fontSize: isMobile ? '22px' : '28px',
               fontWeight: 'bold'
-            }}>$6780</p>
+            }}>$87,489.44</p>
             <span style={{
               color: '#22c55e',
               fontSize: isMobile ? '14px' : '16px',
@@ -236,7 +236,7 @@ export default function CryptoPortfolioDashboard() {
               margin: 0,
               fontSize: isMobile ? '22px' : '28px',
               fontWeight: 'bold'
-            }}>$1478.10</p>
+            }}>$2949.39</p>
             <span style={{
               color: '#22c55e',
               fontSize: isMobile ? '14px' : '16px',
