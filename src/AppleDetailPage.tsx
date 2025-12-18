@@ -4,7 +4,7 @@ import { useResponsive } from './hooks/useResponsive';
 import { useRealTimePrice } from './hooks/useRealTimePrice';
 import TradingViewChart from './TradingViewChart';
 
-export default function CryptoDetailPage() {
+export default function AppleDetailPage() {
   const navigate = useNavigate();
   const { isMobile, isTablet } = useResponsive();
   const { price, change24h, marketCap, volume, isLoading } = useRealTimePrice('apple');

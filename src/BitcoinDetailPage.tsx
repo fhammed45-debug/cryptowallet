@@ -1,11 +1,29 @@
 import { ArrowLeft, Heart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useResponsive } from './hooks/useResponsive';
+import { useRealTimePrice } from './hooks/useRealTimePrice';
 import TradingViewChart from './TradingViewChart';
 
 export default function BitcoinDetailPage() {
   const navigate = useNavigate();
   const { isMobile, isTablet } = useResponsive();
+  const { price, change24h, marketCap, volume, isLoading } = useRealTimePrice('bitcoin');
+
+  const formatPrice = (value: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(value);
+  };
+
+  const formatLargeNumber = (value: number) => {
+    if (value >= 1e12) return `$${(value / 1e12).toFixed(2)} t`;
+    if (value >= 1e9) return `$${(value / 1e9).toFixed(1)} b`;
+    if (value >= 1e6) return `$${(value / 1e6).toFixed(1)} m`;
+    return formatPrice(value);
+  };
 
   return (
     <div style={{
@@ -85,11 +103,17 @@ export default function BitcoinDetailPage() {
             margin: 0,
             fontSize: isMobile ? '32px' : isTablet ? '42px' : '56px',
             fontWeight: 'bold'
-          }}>Live Price</h1>
+          }}>
+            {isLoading ? (
+              <span style={{ color: '#6b7280' }}>Loading...</span>
+            ) : (
+              formatPrice(price)
+            )}
+          </h1>
         </div>
         <div style={{
-          backgroundColor: 'rgba(34, 197, 94, 0.15)',
-          color: '#22c55e',
+          backgroundColor: change24h >= 0 ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)',
+          color: change24h >= 0 ? '#22c55e' : '#ef4444',
           padding: isMobile ? '8px 16px' : '12px 24px',
           borderRadius: '12px',
           fontSize: isMobile ? '14px' : '18px',
@@ -98,7 +122,7 @@ export default function BitcoinDetailPage() {
           alignItems: 'center',
           gap: '8px'
         }}>
-          ▲ Live
+          {change24h >= 0 ? '▲' : '▼'} {Math.abs(change24h).toFixed(2)}%
         </div>
       </div>
 
@@ -139,7 +163,9 @@ export default function BitcoinDetailPage() {
             margin: 0,
             fontSize: isMobile ? '24px' : '32px',
             fontWeight: '600'
-          }}>$845.2 b</p>
+          }}>
+            {isLoading ? '...' : formatLargeNumber(marketCap)}
+          </p>
         </div>
         <div>
           <p style={{
@@ -150,16 +176,18 @@ export default function BitcoinDetailPage() {
             textTransform: 'uppercase',
             letterSpacing: '1px',
             fontWeight: '600'
-          }}>VOLUME</p>
+          }}>VOLUME 24H</p>
           <p style={{
             margin: 0,
             fontSize: isMobile ? '24px' : '32px',
             fontWeight: '600'
-          }}>$45.8 b</p>
+          }}>
+            {isLoading ? '...' : formatLargeNumber(volume)}
+          </p>
         </div>
       </div>
 
-      {/* Real-Time Chart */}
+      {/* Real-Time TradingView Chart */}
       <div style={{
         background: 'linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)',
         borderRadius: isMobile ? '16px' : '24px',
@@ -172,6 +200,42 @@ export default function BitcoinDetailPage() {
           symbol="BTCUSDT" 
           height={isMobile ? 300 : isTablet ? 400 : 500}
         />
+        
+        {/* Live indicator */}
+        <div style={{
+          position: 'absolute',
+          top: '20px',
+          right: '20px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          background: 'rgba(0, 0, 0, 0.7)',
+          padding: '8px 12px',
+          borderRadius: '8px',
+          zIndex: 10
+        }}>
+          <div style={{
+            width: '8px',
+            height: '8px',
+            borderRadius: '50%',
+            background: '#22c55e',
+            animation: 'pulse 2s infinite'
+          }} />
+          <span style={{ fontSize: '12px', color: '#fff', fontWeight: '600' }}>LIVE</span>
+        </div>
+      </div>
+
+      {/* Updated Labels */}
+      <div style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        marginBottom: isMobile ? '30px' : '50px',
+        fontSize: isMobile ? '13px' : '16px',
+        color: '#9ca3af',
+        fontWeight: '500'
+      }}>
+        <span>Updates every 30s</span>
+        <span style={{ color: '#22d3ee' }}>Real-time chart</span>
       </div>
 
       {/* Withdraw Button */}
@@ -206,6 +270,17 @@ export default function BitcoinDetailPage() {
       >
         Withdraw
       </button>
+
+      <style>{`
+        @keyframes pulse {
+          0%, 100% {
+            opacity: 1;
+          }
+          50% {
+            opacity: 0.5;
+          }
+        }
+      `}</style>
     </div>
   );
 }

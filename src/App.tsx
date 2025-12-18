@@ -1,7 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import CryptoWalletOnboarding from './CryptoWalletOnboarding';
 import CryptoPortfolioDashboard from './CryptoPortfolioDashboard';
-import CryptoDetailPage from './CryptoDetailPage';
+import AppleDetailPage from './AppleDetailPage';
 import BitcoinDetailPage from './BitcoinDetailPage';
 import EthereumDetailPage from './EthereumDetailPage';
 import TeslaDetailPage from './TeslaDetailPage';
@@ -13,7 +13,7 @@ function App() {
       <Route path="/" element={<Navigate to="/onboarding" replace />} />
       <Route path="/onboarding" element={<CryptoWalletOnboarding />} />
       <Route path="/portfolio" element={<CryptoPortfolioDashboard />} />
-      <Route path="/crypto-detail" element={<CryptoDetailPage />} />
+      <Route path="/Apple-detail" element={<AppleDetailPage />} />
       <Route path="/bitcoin-detail" element={<BitcoinDetailPage />} />
       <Route path="/ethereum-detail" element={<EthereumDetailPage />} />
       <Route path="/tesla-detail" element={<TeslaDetailPage />} />

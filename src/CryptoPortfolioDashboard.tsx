@@ -24,15 +24,8 @@ export default function CryptoPortfolioDashboard() {
     }).format(value);
   };
 
-  // Calculate total portfolio value
-  const calculatePortfolio = () => {
-    const btcAmount = 0.5; // User owns 0.5 BTC
-    const ethAmount = 2; // User owns 2 ETH
-    const total = (btcData.price * btcAmount) + (ethData.price * ethAmount);
-    return total;
-  };
-
-  const portfolioTotal = calculatePortfolio();
+  // Fixed portfolio value
+  const portfolioTotal = 70000;
 
   return (
     <div style={{
@@ -96,11 +89,7 @@ export default function CryptoPortfolioDashboard() {
             fontWeight: 'bold',
             margin: 0
           }}>
-            {btcData.isLoading || ethData.isLoading ? (
-              <span style={{ color: '#6b7280' }}>Loading...</span>
-            ) : (
-              formatPrice(portfolioTotal)
-            )}
+            {formatPrice(portfolioTotal)}
           </h1>
           <span style={{
             backgroundColor: 'rgba(34, 197, 94, 0.15)',
@@ -381,7 +370,7 @@ export default function CryptoPortfolioDashboard() {
         {[
           { name: 'Bitcoin', symbol: 'BTC', price: btcData.price, change: btcData.change24h, color: '#f59e0b', logo: '₿', route: '/bitcoin-detail', isLoading: btcData.isLoading },
           { name: 'Ethereum', symbol: 'ETH', price: ethData.price, change: ethData.change24h, color: '#3b82f6', logo: '◆', route: '/ethereum-detail', isLoading: ethData.isLoading },
-          { name: 'Apple', symbol: 'AAPL', price: appleData.price, change: appleData.change24h, color: '#6b7280', logo: '', route: '/crypto-detail', isLoading: appleData.isLoading },
+          { name: 'Apple', symbol: 'AAPL', price: appleData.price, change: appleData.change24h, color: '#6b7280', logo: '', route: '/apple-detail', isLoading: appleData.isLoading },
           { name: 'Tesla', symbol: 'TSLA', price: teslaData.price, change: teslaData.change24h, color: '#ef4444', logo: 'T', route: '/tesla-detail', isLoading: teslaData.isLoading }
         ].map((crypto) => (
           <div 
