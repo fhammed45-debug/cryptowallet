@@ -1,10 +1,29 @@
 import { ArrowLeft, Heart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useResponsive } from './hooks/useResponsive';
+import { useRealTimePrice } from './hooks/useRealTimePrice';
+import TradingViewChart from './TradingViewChart';
 
 export default function TeslaDetailPage() {
   const navigate = useNavigate();
   const { isMobile, isTablet } = useResponsive();
+  const { price, change24h, marketCap, volume, isLoading } = useRealTimePrice('tesla');
+
+  const formatPrice = (value: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(value);
+  };
+
+  const formatLargeNumber = (value: number) => {
+    if (value >= 1e12) return `$${(value / 1e12).toFixed(2)} t`;
+    if (value >= 1e9) return `$${(value / 1e9).toFixed(1)} b`;
+    if (value >= 1e6) return `$${(value / 1e6).toFixed(1)} m`;
+    return formatPrice(value);
+  };
 
   return (
     <div style={{
@@ -50,7 +69,7 @@ export default function TeslaDetailPage() {
         </button>
       </div>
 
-      {/* Crypto Info */}
+      {/* Tesla Info */}
       <div style={{
         display: 'flex',
         alignItems: 'center',
@@ -84,11 +103,17 @@ export default function TeslaDetailPage() {
             margin: 0,
             fontSize: isMobile ? '32px' : isTablet ? '42px' : '56px',
             fontWeight: 'bold'
-          }}>$342.88</h1>
+          }}>
+            {isLoading ? (
+              <span style={{ color: '#6b7280' }}>Loading...</span>
+            ) : (
+              formatPrice(price)
+            )}
+          </h1>
         </div>
         <div style={{
-          backgroundColor: 'rgba(34, 197, 94, 0.15)',
-          color: '#22c55e',
+          backgroundColor: change24h >= 0 ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)',
+          color: change24h >= 0 ? '#22c55e' : '#ef4444',
           padding: isMobile ? '8px 16px' : '12px 24px',
           borderRadius: '12px',
           fontSize: isMobile ? '14px' : '18px',
@@ -97,7 +122,7 @@ export default function TeslaDetailPage() {
           alignItems: 'center',
           gap: '8px'
         }}>
-          ▲ 5.23%
+          {change24h >= 0 ? '▲' : '▼'} {Math.abs(change24h).toFixed(2)}%
         </div>
       </div>
 
@@ -138,7 +163,9 @@ export default function TeslaDetailPage() {
             margin: 0,
             fontSize: isMobile ? '24px' : '32px',
             fontWeight: '600'
-          }}>$1.08 t</p>
+          }}>
+            {isLoading ? '...' : formatLargeNumber(marketCap)}
+          </p>
         </div>
         <div>
           <p style={{
@@ -149,79 +176,56 @@ export default function TeslaDetailPage() {
             textTransform: 'uppercase',
             letterSpacing: '1px',
             fontWeight: '600'
-          }}>VOLUME</p>
+          }}>VOLUME 24H</p>
           <p style={{
             margin: 0,
             fontSize: isMobile ? '24px' : '32px',
             fontWeight: '600'
-          }}>$89.2 b</p>
+          }}>
+            {isLoading ? '...' : formatLargeNumber(volume)}
+          </p>
         </div>
       </div>
 
-      {/* Time Period Tabs */}
-      <div style={{
-        display: 'flex',
-        gap: isMobile ? '8px' : '15px',
-        marginBottom: isMobile ? '20px' : '30px',
-        overflowX: 'auto',
-        paddingBottom: '10px'
-      }}>
-        {['1H', '1D', '1W', '1M', '1Y', 'All'].map((period, i) => (
-          <button
-            key={period}
-            style={{
-              background: i === 0 ? '#374151' : '#1f2937',
-              border: 'none',
-              color: '#fff',
-              padding: isMobile ? '10px 20px' : '14px 32px',
-              borderRadius: isMobile ? '12px' : '16px',
-              fontSize: isMobile ? '13px' : '16px',
-              fontWeight: '500',
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-              minWidth: isMobile ? '60px' : '80px',
-              transition: 'background 0.2s'
-            }}
-          >
-            {period}
-          </button>
-        ))}
-      </div>
-
-      {/* Chart */}
+      {/* Real-Time TradingView Chart */}
       <div style={{
         background: 'linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)',
         borderRadius: isMobile ? '16px' : '24px',
-        padding: isMobile ? '20px' : isTablet ? '30px' : '40px',
+        padding: isMobile ? '10px' : isTablet ? '15px' : '20px',
         marginBottom: isMobile ? '15px' : '25px',
         position: 'relative',
-        height: isMobile ? '250px' : isTablet ? '350px' : '500px'
+        overflow: 'hidden'
       }}>
-        <svg width="100%" height="100%" viewBox="0 0 1200 440" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="teslaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#ef4444" stopOpacity="0.6" />
-              <stop offset="100%" stopColor="#dc2626" stopOpacity="0.1" />
-            </linearGradient>
-          </defs>
-          
-          <path
-            d="M 0,300 L 80,200 L 160,250 L 240,210 L 320,160 L 400,130 L 480,180 L 560,145 L 640,230 L 720,200 L 800,245 L 880,220 L 960,280 L 1040,260 L 1120,320 L 1200,290 L 1200,440 L 0,440 Z"
-            fill="url(#teslaGradient)"
-          />
-          
-          <path
-            d="M 0,300 L 80,200 L 160,250 L 240,210 L 320,160 L 400,130 L 480,180 L 560,145 L 640,230 L 720,200 L 800,245 L 880,220 L 960,280 L 1040,260 L 1120,320 L 1200,290"
-            stroke="#ef4444"
-            strokeWidth={isMobile ? "2" : "4"}
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <TradingViewChart 
+          symbol="NASDAQ:TSLA" 
+          height={isMobile ? 300 : isTablet ? 400 : 500}
+        />
+        
+        {/* Live indicator */}
+        <div style={{
+          position: 'absolute',
+          top: '20px',
+          right: '20px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          background: 'rgba(0, 0, 0, 0.7)',
+          padding: '8px 12px',
+          borderRadius: '8px',
+          zIndex: 10
+        }}>
+          <div style={{
+            width: '8px',
+            height: '8px',
+            borderRadius: '50%',
+            background: '#22c55e',
+            animation: 'pulse 2s infinite'
+          }} />
+          <span style={{ fontSize: '12px', color: '#fff', fontWeight: '600' }}>LIVE</span>
+        </div>
       </div>
 
-      {/* Min/Max Labels */}
+      {/* Updated Labels */}
       <div style={{
         display: 'flex',
         justifyContent: 'space-between',
@@ -230,8 +234,8 @@ export default function TeslaDetailPage() {
         color: '#9ca3af',
         fontWeight: '500'
       }}>
-        <span>MIN $315.40</span>
-        <span>MAX $368.92</span>
+        <span>Updates every 30s</span>
+        <span style={{ color: '#22d3ee' }}>Real-time chart</span>
       </div>
 
       {/* Withdraw Button */}
@@ -266,6 +270,17 @@ export default function TeslaDetailPage() {
       >
         Withdraw
       </button>
+
+      <style>{`
+        @keyframes pulse {
+          0%, 100% {
+            opacity: 1;
+          }
+          50% {
+            opacity: 0.5;
+          }
+        }
+      `}</style>
     </div>
   );
 }

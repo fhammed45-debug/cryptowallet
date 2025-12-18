@@ -1,11 +1,38 @@
 import { Bell, ChevronDown, X, Home, PieChart, ArrowLeftRight, BarChart3, Settings } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useResponsive } from './hooks/useResponsive';
+import { useRealTimePrice } from './hooks/useRealTimePrice';
 import ElonMusk from './assets/ElonMusk.jpg';
 
 export default function CryptoPortfolioDashboard() {
   const navigate = useNavigate();
   const { isMobile, isTablet, isDesktop } = useResponsive();
+  
+  // Fetch live prices for all cryptos
+  const btcData = useRealTimePrice('bitcoin');
+  const ethData = useRealTimePrice('ethereum');
+  const appleData = useRealTimePrice('apple');
+  const teslaData = useRealTimePrice('tesla');
+  
+  // Format price
+  const formatPrice = (value: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(value);
+  };
+
+  // Calculate total portfolio value
+  const calculatePortfolio = () => {
+    const btcAmount = 0.5; // User owns 0.5 BTC
+    const ethAmount = 2; // User owns 2 ETH
+    const total = (btcData.price * btcAmount) + (ethData.price * ethAmount);
+    return total;
+  };
+
+  const portfolioTotal = calculatePortfolio();
 
   return (
     <div style={{
@@ -68,7 +95,13 @@ export default function CryptoPortfolioDashboard() {
             fontSize: isMobile ? '32px' : isTablet ? '42px' : '52px',
             fontWeight: 'bold',
             margin: 0
-          }}>$50,000.50</h1>
+          }}>
+            {btcData.isLoading || ethData.isLoading ? (
+              <span style={{ color: '#6b7280' }}>Loading...</span>
+            ) : (
+              formatPrice(portfolioTotal)
+            )}
+          </h1>
           <span style={{
             backgroundColor: 'rgba(34, 197, 94, 0.15)',
             color: '#22c55e',
@@ -80,7 +113,7 @@ export default function CryptoPortfolioDashboard() {
             alignItems: 'center',
             gap: '6px'
           }}>
-            ▲ 10.75%
+            ▲ LIVE
           </span>
         </div>
       </div>
@@ -174,12 +207,16 @@ export default function CryptoPortfolioDashboard() {
               margin: 0,
               fontSize: isMobile ? '22px' : '28px',
               fontWeight: 'bold'
-            }}>$87,489.44</p>
+            }}>
+              {btcData.isLoading ? 'Loading...' : formatPrice(btcData.price)}
+            </p>
             <span style={{
-              color: '#22c55e',
+              color: btcData.change24h >= 0 ? '#22c55e' : '#ef4444',
               fontSize: isMobile ? '14px' : '16px',
               fontWeight: '600'
-            }}>▲ 11.76%</span>
+            }}>
+              {btcData.change24h >= 0 ? '▲' : '▼'} {Math.abs(btcData.change24h).toFixed(2)}%
+            </span>
           </div>
         </div>
 
@@ -236,12 +273,16 @@ export default function CryptoPortfolioDashboard() {
               margin: 0,
               fontSize: isMobile ? '22px' : '28px',
               fontWeight: 'bold'
-            }}>$2949.39</p>
+            }}>
+              {ethData.isLoading ? 'Loading...' : formatPrice(ethData.price)}
+            </p>
             <span style={{
-              color: '#22c55e',
+              color: ethData.change24h >= 0 ? '#22c55e' : '#ef4444',
               fontSize: isMobile ? '14px' : '16px',
               fontWeight: '600'
-            }}>▲ 9.36%</span>
+            }}>
+              {ethData.change24h >= 0 ? '▲' : '▼'} {Math.abs(ethData.change24h).toFixed(2)}%
+            </span>
           </div>
         </div>
       </div>
@@ -335,13 +376,13 @@ export default function CryptoPortfolioDashboard() {
         ))}
       </div>
 
-      {/* Crypto List */}
+      {/* Crypto List with Live Prices */}
       <div style={{ marginBottom: '100px' }}>
         {[
-          { name: 'Bitcoin', symbol: 'BTC', price: '$6780.00', change: '+11.76%', color: '#f59e0b', logo: '₿', route: '/bitcoin-detail' },
-          { name: 'Ethereum', symbol: 'ETH', price: '$1478.10', change: '+9.36%', color: '#3b82f6', logo: '◆', route: '/ethereum-detail' },
-          { name: 'Tether', symbol: 'USDT', price: '$0.98', change: '+0.01%', color: '#22c55e', logo: '●', route: '/crypto-detail' },
-          { name: 'Tesla', symbol: 'TSLA', price: '$342.88', change: '+5.23%', color: '#ef4444', logo: 'T', route: '/tesla-detail' }
+          { name: 'Bitcoin', symbol: 'BTC', price: btcData.price, change: btcData.change24h, color: '#f59e0b', logo: '₿', route: '/bitcoin-detail', isLoading: btcData.isLoading },
+          { name: 'Ethereum', symbol: 'ETH', price: ethData.price, change: ethData.change24h, color: '#3b82f6', logo: '◆', route: '/ethereum-detail', isLoading: ethData.isLoading },
+          { name: 'Apple', symbol: 'AAPL', price: appleData.price, change: appleData.change24h, color: '#6b7280', logo: '', route: '/crypto-detail', isLoading: appleData.isLoading },
+          { name: 'Tesla', symbol: 'TSLA', price: teslaData.price, change: teslaData.change24h, color: '#ef4444', logo: 'T', route: '/tesla-detail', isLoading: teslaData.isLoading }
         ].map((crypto) => (
           <div 
             key={crypto.name} 
@@ -388,11 +429,11 @@ export default function CryptoPortfolioDashboard() {
             {!isMobile && (
               <svg width="150" height="50" style={{ flex: 1 }}>
                 <path
-                  d={crypto.change.includes('-') 
+                  d={crypto.change < 0 
                     ? "M 0,20 Q 40,35 80,25 T 150,35"
                     : "M 0,35 Q 40,20 80,25 T 150,10"
                   }
-                  stroke={crypto.change.includes('-') ? '#ef4444' : crypto.color}
+                  stroke={crypto.change < 0 ? '#ef4444' : crypto.color}
                   strokeWidth="3"
                   fill="none"
                 />
@@ -400,12 +441,16 @@ export default function CryptoPortfolioDashboard() {
             )}
 
             <div style={{ textAlign: 'right', flex: isMobile ? 'none' : 1 }}>
-              <p style={{ margin: 0, fontSize: isMobile ? '15px' : '18px', fontWeight: '600' }}>{crypto.price}</p>
+              <p style={{ margin: 0, fontSize: isMobile ? '15px' : '18px', fontWeight: '600' }}>
+                {crypto.isLoading ? '...' : formatPrice(crypto.price)}
+              </p>
               <p style={{
                 margin: 0,
                 fontSize: isMobile ? '12px' : '14px',
-                color: crypto.change.includes('-') ? '#ef4444' : '#22c55e'
-              }}>{crypto.change}</p>
+                color: crypto.change >= 0 ? '#22c55e' : '#ef4444'
+              }}>
+                {crypto.change >= 0 ? '▲' : '▼'} {Math.abs(crypto.change).toFixed(2)}%
+              </p>
             </div>
           </div>
         ))}

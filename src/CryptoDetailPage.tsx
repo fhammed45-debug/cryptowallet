@@ -1,10 +1,29 @@
 import { ArrowLeft, Heart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useResponsive } from './hooks/useResponsive';
+import { useRealTimePrice } from './hooks/useRealTimePrice';
+import TradingViewChart from './TradingViewChart';
 
 export default function CryptoDetailPage() {
   const navigate = useNavigate();
   const { isMobile, isTablet } = useResponsive();
+  const { price, change24h, marketCap, volume, isLoading } = useRealTimePrice('apple');
+
+  const formatPrice = (value: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(value);
+  };
+
+  const formatLargeNumber = (value: number) => {
+    if (value >= 1e12) return `$${(value / 1e12).toFixed(2)} t`;
+    if (value >= 1e9) return `$${(value / 1e9).toFixed(1)} b`;
+    if (value >= 1e6) return `$${(value / 1e6).toFixed(1)} m`;
+    return formatPrice(value);
+  };
 
   return (
     <div style={{
@@ -50,7 +69,7 @@ export default function CryptoDetailPage() {
         </button>
       </div>
 
-      {/* Crypto Info */}
+      {/* Apple Info */}
       <div style={{
         display: 'flex',
         alignItems: 'center',
@@ -62,7 +81,7 @@ export default function CryptoDetailPage() {
           width: isMobile ? '60px' : isTablet ? '80px' : '100px',
           height: isMobile ? '60px' : isTablet ? '80px' : '100px',
           borderRadius: '50%',
-          background: '#3b82f6',
+          background: 'linear-gradient(135deg, #6b7280 0%, #4b5563 100%)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -71,7 +90,7 @@ export default function CryptoDetailPage() {
           color: '#fff',
           flexShrink: 0
         }}>
-          ◆
+          
         </div>
         <div style={{ flex: 1, minWidth: '200px' }}>
           <p style={{
@@ -79,16 +98,22 @@ export default function CryptoDetailPage() {
             fontSize: isMobile ? '14px' : '18px',
             color: '#9ca3af',
             marginBottom: isMobile ? '4px' : '8px'
-          }}>Cardano / ADA</p>
+          }}>Apple / AAPL</p>
           <h1 style={{
             margin: 0,
             fontSize: isMobile ? '32px' : isTablet ? '42px' : '56px',
             fontWeight: 'bold'
-          }}>$123.77</h1>
+          }}>
+            {isLoading ? (
+              <span style={{ color: '#6b7280' }}>Loading...</span>
+            ) : (
+              formatPrice(price)
+            )}
+          </h1>
         </div>
         <div style={{
-          backgroundColor: 'rgba(34, 197, 94, 0.15)',
-          color: '#22c55e',
+          backgroundColor: change24h >= 0 ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)',
+          color: change24h >= 0 ? '#22c55e' : '#ef4444',
           padding: isMobile ? '8px 16px' : '12px 24px',
           borderRadius: '12px',
           fontSize: isMobile ? '14px' : '18px',
@@ -97,7 +122,7 @@ export default function CryptoDetailPage() {
           alignItems: 'center',
           gap: '8px'
         }}>
-          ▲ 11.75%
+          {change24h >= 0 ? '▲' : '▼'} {Math.abs(change24h).toFixed(2)}%
         </div>
       </div>
 
@@ -122,7 +147,7 @@ export default function CryptoDetailPage() {
             margin: 0,
             fontSize: isMobile ? '24px' : '32px',
             fontWeight: '600'
-          }}>#61</p>
+          }}>#1</p>
         </div>
         <div>
           <p style={{
@@ -138,7 +163,9 @@ export default function CryptoDetailPage() {
             margin: 0,
             fontSize: isMobile ? '24px' : '32px',
             fontWeight: '600'
-          }}>$32.4 b</p>
+          }}>
+            {isLoading ? '...' : formatLargeNumber(marketCap)}
+          </p>
         </div>
         <div>
           <p style={{
@@ -149,79 +176,56 @@ export default function CryptoDetailPage() {
             textTransform: 'uppercase',
             letterSpacing: '1px',
             fontWeight: '600'
-          }}>VOLUME</p>
+          }}>VOLUME 24H</p>
           <p style={{
             margin: 0,
             fontSize: isMobile ? '24px' : '32px',
             fontWeight: '600'
-          }}>$20.6 b</p>
+          }}>
+            {isLoading ? '...' : formatLargeNumber(volume)}
+          </p>
         </div>
       </div>
 
-      {/* Time Period Tabs */}
-      <div style={{
-        display: 'flex',
-        gap: isMobile ? '8px' : '15px',
-        marginBottom: isMobile ? '20px' : '30px',
-        overflowX: 'auto',
-        paddingBottom: '10px'
-      }}>
-        {['1H', '1D', '1W', '1M', '1Y', 'All'].map((period, i) => (
-          <button
-            key={period}
-            style={{
-              background: i === 0 ? '#374151' : '#1f2937',
-              border: 'none',
-              color: '#fff',
-              padding: isMobile ? '10px 20px' : '14px 32px',
-              borderRadius: isMobile ? '12px' : '16px',
-              fontSize: isMobile ? '13px' : '16px',
-              fontWeight: '500',
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-              minWidth: isMobile ? '60px' : '80px',
-              transition: 'background 0.2s'
-            }}
-          >
-            {period}
-          </button>
-        ))}
-      </div>
-
-      {/* Chart */}
+      {/* Real-Time TradingView Chart */}
       <div style={{
         background: 'linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)',
         borderRadius: isMobile ? '16px' : '24px',
-        padding: isMobile ? '20px' : isTablet ? '30px' : '40px',
+        padding: isMobile ? '10px' : isTablet ? '15px' : '20px',
         marginBottom: isMobile ? '15px' : '25px',
         position: 'relative',
-        height: isMobile ? '250px' : isTablet ? '350px' : '500px'
+        overflow: 'hidden'
       }}>
-        <svg width="100%" height="100%" viewBox="0 0 1200 440" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="chartGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.6" />
-              <stop offset="100%" stopColor="#1e3a8a" stopOpacity="0.1" />
-            </linearGradient>
-          </defs>
-          
-          <path
-            d="M 0,250 L 80,130 L 160,200 L 240,150 L 320,100 L 400,70 L 480,120 L 560,85 L 640,170 L 720,140 L 800,185 L 880,160 L 960,220 L 1040,200 L 1120,280 L 1200,240 L 1200,440 L 0,440 Z"
-            fill="url(#chartGradient)"
-          />
-          
-          <path
-            d="M 0,250 L 80,130 L 160,200 L 240,150 L 320,100 L 400,70 L 480,120 L 560,85 L 640,170 L 720,140 L 800,185 L 880,160 L 960,220 L 1040,200 L 1120,280 L 1200,240"
-            stroke="#3b82f6"
-            strokeWidth={isMobile ? "2" : "4"}
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <TradingViewChart 
+          symbol="NASDAQ:AAPL" 
+          height={isMobile ? 300 : isTablet ? 400 : 500}
+        />
+        
+        {/* Live indicator */}
+        <div style={{
+          position: 'absolute',
+          top: '20px',
+          right: '20px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          background: 'rgba(0, 0, 0, 0.7)',
+          padding: '8px 12px',
+          borderRadius: '8px',
+          zIndex: 10
+        }}>
+          <div style={{
+            width: '8px',
+            height: '8px',
+            borderRadius: '50%',
+            background: '#22c55e',
+            animation: 'pulse 2s infinite'
+          }} />
+          <span style={{ fontSize: '12px', color: '#fff', fontWeight: '600' }}>LIVE</span>
+        </div>
       </div>
 
-      {/* Min/Max Labels */}
+      {/* Updated Labels */}
       <div style={{
         display: 'flex',
         justifyContent: 'space-between',
@@ -230,8 +234,8 @@ export default function CryptoDetailPage() {
         color: '#9ca3af',
         fontWeight: '500'
       }}>
-        <span>MIN $86.21</span>
-        <span>MAX $137.88</span>
+        <span>Updates every 30s</span>
+        <span style={{ color: '#22d3ee' }}>Real-time chart</span>
       </div>
 
       {/* Withdraw Button */}
@@ -266,6 +270,17 @@ export default function CryptoDetailPage() {
       >
         Withdraw
       </button>
+
+      <style>{`
+        @keyframes pulse {
+          0%, 100% {
+            opacity: 1;
+          }
+          50% {
+            opacity: 0.5;
+          }
+        }
+      `}</style>
     </div>
   );
 }

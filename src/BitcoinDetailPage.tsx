@@ -1,6 +1,7 @@
 import { ArrowLeft, Heart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useResponsive } from './hooks/useResponsive';
+import TradingViewChart from './TradingViewChart';
 
 export default function BitcoinDetailPage() {
   const navigate = useNavigate();
@@ -84,7 +85,7 @@ export default function BitcoinDetailPage() {
             margin: 0,
             fontSize: isMobile ? '32px' : isTablet ? '42px' : '56px',
             fontWeight: 'bold'
-          }}>$6780.00</h1>
+          }}>Live Price</h1>
         </div>
         <div style={{
           backgroundColor: 'rgba(34, 197, 94, 0.15)',
@@ -97,7 +98,7 @@ export default function BitcoinDetailPage() {
           alignItems: 'center',
           gap: '8px'
         }}>
-          ▲ 11.76%
+          ▲ Live
         </div>
       </div>
 
@@ -158,80 +159,19 @@ export default function BitcoinDetailPage() {
         </div>
       </div>
 
-      {/* Time Period Tabs */}
-      <div style={{
-        display: 'flex',
-        gap: isMobile ? '8px' : '15px',
-        marginBottom: isMobile ? '20px' : '30px',
-        overflowX: 'auto',
-        paddingBottom: '10px'
-      }}>
-        {['1H', '1D', '1W', '1M', '1Y', 'All'].map((period, i) => (
-          <button
-            key={period}
-            style={{
-              background: i === 0 ? '#374151' : '#1f2937',
-              border: 'none',
-              color: '#fff',
-              padding: isMobile ? '10px 20px' : '14px 32px',
-              borderRadius: isMobile ? '12px' : '16px',
-              fontSize: isMobile ? '13px' : '16px',
-              fontWeight: '500',
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-              minWidth: isMobile ? '60px' : '80px',
-              transition: 'background 0.2s'
-            }}
-          >
-            {period}
-          </button>
-        ))}
-      </div>
-
-      {/* Chart */}
+      {/* Real-Time Chart */}
       <div style={{
         background: 'linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%)',
         borderRadius: isMobile ? '16px' : '24px',
-        padding: isMobile ? '20px' : isTablet ? '30px' : '40px',
+        padding: isMobile ? '10px' : isTablet ? '15px' : '20px',
         marginBottom: isMobile ? '15px' : '25px',
         position: 'relative',
-        height: isMobile ? '250px' : isTablet ? '350px' : '500px'
+        overflow: 'hidden'
       }}>
-        <svg width="100%" height="100%" viewBox="0 0 1200 440" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="btcGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.6" />
-              <stop offset="100%" stopColor="#d97706" stopOpacity="0.1" />
-            </linearGradient>
-          </defs>
-          
-          <path
-            d="M 0,250 L 80,130 L 160,200 L 240,150 L 320,100 L 400,70 L 480,120 L 560,85 L 640,170 L 720,140 L 800,185 L 880,160 L 960,220 L 1040,200 L 1120,280 L 1200,240 L 1200,440 L 0,440 Z"
-            fill="url(#btcGradient)"
-          />
-          
-          <path
-            d="M 0,250 L 80,130 L 160,200 L 240,150 L 320,100 L 400,70 L 480,120 L 560,85 L 640,170 L 720,140 L 800,185 L 880,160 L 960,220 L 1040,200 L 1120,280 L 1200,240"
-            stroke="#f59e0b"
-            strokeWidth={isMobile ? "2" : "4"}
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </div>
-
-      {/* Min/Max Labels */}
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        marginBottom: isMobile ? '30px' : '50px',
-        fontSize: isMobile ? '13px' : '16px',
-        color: '#9ca3af',
-        fontWeight: '500'
-      }}>
-        <span>MIN $6,421.50</span>
-        <span>MAX $7,124.80</span>
+        <TradingViewChart 
+          symbol="BTCUSDT" 
+          height={isMobile ? 300 : isTablet ? 400 : 500}
+        />
       </div>
 
       {/* Withdraw Button */}
